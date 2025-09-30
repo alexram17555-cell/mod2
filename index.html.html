@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recetario Inteligente</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <!-- Tipografías -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f1d3aa;
+      --card: #f7e8cf;
+      --text: #5c3b1e;
+      --muted: #8a6a44;
+      --primary: #8b5e34;
+      --primary-hover: #734a29;
+      --radius: 12px;
+      --shadow: 0 6px 18px rgba(92, 59, 30, 0.15);
+    }
+    body{
+      margin:0;
+      font-family:'Nunito',sans-serif;
+      background: var(--bg);
+      color:var(--text);
+      padding:24px;
+      display:flex;
+      justify-content:center;
+    }
+    .wrap{width:100%;max-width:1000px}
+
+    header{
+      background:var(--primary);
+      color:white;
+      padding:20px;
+      border-radius:var(--radius);
+      text-align:center;
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+    }
+    header img{
+      width:80px;
+      height:80px;
+      object-fit:contain;
+      border-radius:12px;
+      background:white;
+      padding:4px;
+    }
+    header h1{font-family:'Montserrat';margin:0;font-size:24px}
+    header p{margin:4px 0 0;font-size:16px}
+
+    nav{
+      display:flex; gap:10px; justify-content:center; margin-top:16px;
+    }
+    nav a{
+      text-decoration:none;
+      padding:10px 14px;
+      border-radius:var(--radius);
+      font-family:'Montserrat';
+      color:var(--text);
+      background:transparent;
+      cursor:pointer;
+    }
+    nav a.active{background:var(--card); box-shadow:var(--shadow)}
+
+    main{
+      background:var(--card);
+      padding:18px;
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      margin-top:20px;
+    }
+    .section{display:none}
+    .active-section{display:block}
+
+    .grid-recipes{
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:16px;
+    }
+    .card{
+      background:#fff; border-radius:var(--radius);
+      overflow:hidden; box-shadow:var(--shadow);
+      transition:transform .15s;
+    }
+    .card:hover{transform:translateY(-5px)}
+    .card img{width:100%; height:140px; object-fit:cover; display:block}
+    .info{padding:12px}
+    .card h3{font-family:'Montserrat'; margin:0 0 6px; font-size:16px; color:var(--text)}
+    .card p{margin:0 0 8px;color:var(--muted);font-size:14px}
+    .card button{
+      padding:6px 10px;
+      border-radius:8px;
+      border:none;
+      background:var(--primary);
+      color:white;
+      cursor:pointer;
+      font-size:13px;
+      margin-right:5px;
+    }
+    .card button:hover{background: var(--primary-hover)}
+
+    ul.fav-list{list-style:none;padding:0;margin:0}
+    ul.fav-list li{margin-bottom:12px; display:flex; align-items:center; gap:8px}
+    ul.fav-list img{width:60px; height:40px; object-fit:cover; border-radius:6px}
+
+    /* Perfil */
+    .profile p{margin:8px 0;font-size:15px;color:var(--text)}
+
+    /* Login */
+    .login-box{
+      background:var(--card);
+      padding:20px;
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      text-align:center;
+    }
+    .login-box input{
+      display:block;
+      width:85%;
+      margin:8px auto;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid #e3e3e3;
+      font-size:14px;
+    }
+    .login-box button{
+      margin-top:8px;
+      padding:10px 16px;
+      border-radius:10px;
+      background:var(--primary);
+      border:none;
+      color:white;
+      font-family:'Montserrat';
+      cursor:pointer;
+    }
+    .msg{margin-top:8px;font-size:14px;color:#b00020;min-height:20px}
+
+    /* Receta completa */
+    .full-recipe{
+      background:#fff;
+      padding:15px;
+      border-radius:var(--radius);
+      margin-top:10px;
+      display:none;
+      box-shadow:var(--shadow);
+    }
+    .full-recipe h4{margin:0 0 8px;font-family:'Montserrat'}
+    .full-recipe ul{margin:0 0 10px 20px}
+
+    /* Barra de búsqueda */
+    #searchBox{
+      display:block;
+      width:100%;
+      margin-bottom:12px;
+      padding:10px;
+      font-size:14px;
+      border-radius:8px;
+      border:1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="E:\WhatsApp Image 2025-09-29 at 9.08.31 PM.jpeg" alt="Logo Recetario">
+      <h1>Recetario Inteligente</h1>
+      <p>“A través de tu paladar”</p>
+    </header>
+
+    <div class="login-box" id="loginBox">
+      <h2>Accede a tu cuenta</h2>
+      <input id="email" type="email" placeholder="Correo" />
+      <input id="password" type="password" placeholder="Contraseña" />
+      <button id="loginBtn">Iniciar Sesión</button>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div id="mainContent" style="display:none">
+      <button id="logoutBtn" style="float:right;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:none;background:#b00020;color:white;cursor:pointer;">Cerrar Sesión</button>
+      <p id="welcomeMsg" style="font-size:16px;font-weight:600;text-align:center;margin-top:0;margin-bottom:12px;"></p>
+
+      <nav>
+        <a href="#" class="active" data-section="recipes">Recetas</a>
+        <a href="#" data-section="favorites">Favoritos</a>
+        <a href="#" data-section="profile">Perfil</a>
+      </nav>
+
+      <main>
+        <!-- Recetas -->
+        <section id="recipes" class="section active-section">
+          <input type="text" id="searchBox" placeholder="Buscar receta..." oninput="filterRecipes()">
+
+          <div class="grid-recipes" id="recipesGrid">
+            <!-- Recetas existentes -->
+            <article class="card">
+              <img src="E:\R.jfif" alt="Ensalada Vegana">
+              <div class="info">
+                <h3>Ensalada Vegana</h3>
+                <p>Mezcla fresca de vegetales de temporada con aderezo ligero.</p>
+                <button onclick="addFavorite('Ensalada Vegana','Mezcla fresca de vegetales...','E:\\R.jfif')">Favorito</button>
+                <button onclick="toggleRecipe('vegana')">Ver más</button>
+              </div>
+              <div class="full-recipe" id="recipe-vegana">
+                <h4>Ingredientes</h4>
+    <ul>
+      <li>Lechuga romana y espinaca</li>
+      <li>Tomate cherry cortado a la mitad</li>
+      <li>Pepino en rodajas</li>
+      <li>Zanahoria rallada</li>
+      <li>Aguacate en cubos</li>
+      <li>Aderezo de limón y aceite de oliva</li>
+      <li>Sal y pimienta al gusto</li>
+    </ul>
+    <h4>Preparación</h4>
+    <ol>
+      <li>Lava todos los vegetales cuidadosamente.</li>
+      <li>Corta los tomates, pepino y zanahoria como se indica.</li>
+      <li>En un bol grande, mezcla la lechuga, espinaca, tomate, pepino y zanahoria.</li>
+      <li>Agrega el aguacate en cubos y mezcla suavemente.</li>
+      <li>Aliña con aderezo de limón, aceite de oliva, sal y pimienta.</li>
+      <li>Sirve inmediatamente para mantener la frescura de los vegetales.</li>
+    </ol>
+  </div>
+</article>
+
+            <article class="card">
+              <img src="E:\pollo.webp" alt="Pollo al Curry">
+              <div class="info">
+                <h3>Pollo al Curry</h3>
+                <p>Pollo jugoso en salsa de curry con leche de coco y especias.</p>
+                <button onclick="addFavorite('Pollo al Curry','Pollo jugoso en salsa...','E:\\pollo.webp')">Favorito</button>
+                <button onclick="toggleRecipe('curry')">Ver más</button>
+              </div>
+              <div class="full-recipe" id="recipe-curry">
+                <h4>Ingredientes</h4>
+    <ul>
+      <li>500 g de pechuga de pollo cortada en cubos</li>
+      <li>1 cebolla mediana picada</li>
+      <li>2 dientes de ajo picados</li>
+      <li>1 pimiento rojo en tiras</li>
+      <li>1 zanahoria cortada en rodajas finas</li>
+      <li>1 taza de leche de coco</li>
+      <li>2 cucharadas de curry en polvo</li>
+      <li>1 cucharadita de pimentón dulce</li>
+      <li>2 cucharadas de aceite vegetal</li>
+      <li>Sal y pimienta al gusto</li>
+      <li>Cilantro fresco para decorar (opcional)</li>
+    </ul>
+    <h4>Preparación</h4>
+    <ol>
+      <li>Calienta el aceite en una sartén grande a fuego medio.</li>
+      <li>Agrega la cebolla y el ajo y sofríe hasta transparentes.</li>
+      <li>Incorpora el pollo y dora ligeramente por todos lados.</li>
+      <li>Agrega el curry y pimentón, mezcla bien.</li>
+      <li>Agrega la zanahoria y pimiento, cocina 3-4 minutos más.</li>
+      <li>Vierte la leche de coco y deja hervir a fuego lento 10-15 minutos.</li>
+      <li>Sazona con sal y pimienta al gusto.</li>
+      <li>Sirve caliente con arroz blanco y decora con cilantro.</li>
+    </ol>
+  </div>
+</article>
+
+            <article class="card">
+              <img src="E:\arroz.jfif" alt="Arroz Frito">
+              <div class="info">
+                <h3>Arroz Frito</h3>
+                <p>Clásico arroz salteado con verduras y huevo.</p>
+                <button onclick="addFavorite('Arroz Frito','Clásico arroz salteado...','E:\\arroz.jfif')">Favorito</button>
+                <button onclick="toggleRecipe('arroz')">Ver más</button>
+              </div>
+              <div class="full-recipe" id="recipe-arroz">
+                <h4>Ingredientes</h4>
+    <ul>
+      <li>2 tazas de arroz cocido</li>
+      <li>1 zanahoria en cubitos</li>
+      <li>1/2 taza de chícharos</li>
+      <li>2 huevos</li>
+      <li>2 cucharadas de salsa de soya</li>
+      <li>1 cucharada de aceite</li>
+      <li>Sal y pimienta al gusto</li>
+    </ul>
+    <h4>Preparación</h4>
+    <ol>
+      <li>Calienta el aceite en un sartén grande.</li>
+      <li>Saltea la zanahoria y los chícharos hasta que estén tiernos.</li>
+      <li>Agrega el arroz y mezcla bien con las verduras.</li>
+      <li>Bate los huevos y agrégalos al arroz, revolviendo constantemente hasta que se cocinen.</li>
+      <li>Agrega la salsa de soya y mezcla bien.</li>
+      <li>Sazona con sal y pimienta al gusto.</li>
+      <li>Sirve caliente.</li>
+    </ol>
+  </div>
+</article>
+
+            <!-- Nueva receta: Huevo con Jamón -->
+            <article class="card">
+              <img src="E:\huevo.webp" alt="Huevo con Jamón">
+              <div class="info">
+                <h3>Huevo con Jamón</h3>
+                <p>Desayuno rápido con huevos revueltos y jamón.</p>
+                <button onclick="addFavorite('Huevo con Jamón','Desayuno rápido con huevos y jamón','E:\\huevo_jamon.jpg')">Favorito</button>
+                <button onclick="toggleRecipe('huevoJamon')">Ver más</button>
+              </div>
+              <div class="full-recipe" id="recipe-huevoJamon">
+                <h4>Ingredientes</h4>
+    <ul>
+      <li>2 huevos</li>
+      <li>50 g de jamón en cubos</li>
+      <li>1 cucharadita de mantequilla o aceite</li>
+      <li>Sal y pimienta al gusto</li>
+    </ul>
+    <h4>Preparación</h4>
+    <ol>
+      <li>Calienta la mantequilla en un sartén a fuego medio.</li>
+      <li>Agrega el jamón y sofríe 1-2 minutos.</li>
+      <li>Bate los huevos y agrégalos al sartén.</li>
+      <li>Revuelve constantemente hasta que los huevos estén cocidos pero suaves.</li>
+      <li>Sazona con sal y pimienta al gusto.</li>
+      <li>Sirve caliente acompañado de pan o tortillas.</li>
+    </ol>
+  </div>
+</article>
+
+            <!-- Nueva receta: Aguachile -->
+            <article class="card">
+              <img src="E:\aguachile.webp" alt="Aguachile">
+              <div class="info">
+                <h3>Aguachile</h3>
+                <p>Platillo fresco de camarón con chile y limón.</p>
+                <button onclick="addFavorite('Aguachile','Platillo fresco de camarón con chile','E:\\aguachile.jpg')">Favorito</button>
+                <button onclick="toggleRecipe('aguachile')">Ver más</button>
+              </div>
+              <div class="full-recipe" id="recipe-aguachile">
+                <h4>Ingredientes</h4>
+    <ul>
+      <li>300 g de camarón crudo pelado y desvenado</li>
+      <li>2 limones (jugo)</li>
+      <li>2 chiles verdes (opcional, según picante)</li>
+      <li>1/2 cebolla morada en rodajas finas</li>
+      <li>1 pepino en rodajas finas</li>
+      <li>Sal al gusto</li>
+      <li>Cilantro fresco picado (opcional)</li>
+    </ul>
+    <h4>Preparación</h4>
+    <ol>
+      <li>Licúa los chiles con el jugo de limón y una pizca de sal para formar la marinada.</li>
+      <li>Coloca los camarones en un recipiente y vierte la marinada sobre ellos.</li>
+      <li>Deja marinar 10-15 minutos en refrigeración hasta que el camarón se cocine con el ácido del limón.</li>
+      <li>Agrega la cebolla y el pepino, mezcla suavemente.</li>
+      <li>Sirve frío, decorando con cilantro fresco si deseas.</li>
+    </ol>
+  </div>
+</article>
+          </div>
+        </section>
+
+        <!-- Favoritos -->
+        <section id="favorites" class="section">
+          <h2>Tus favoritos</h2>
+          <ul id="favoritesList" class="fav-list"></ul>
+        </section>
+
+        <!-- Perfil -->
+        <section id="profile" class="section profile">
+          <h2>Tu perfil</h2>
+          <p><strong>Nombre:</strong> Alejandro</p>
+          <p><strong>Correo:</strong> alejandro@example.com</p>
+          <p><strong>Preferencias:</strong> Comida saludable, recetas rápidas</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const DEMO_EMAIL = "alejandro";
+    const DEMO_PASS = "1234";
+
+    const loginBtn = document.getElementById("loginBtn");
+    const msg = document.getElementById("msg");
+    const loginBox = document.getElementById("loginBox");
+    const mainContent = document.getElementById("mainContent");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const welcomeMsg = document.getElementById("welcomeMsg");
+
+    loginBtn.addEventListener("click", ()=>{
+      const email = document.getElementById("email").value.trim();
+      const pass = document.getElementById("password").value;
+
+      if(email === DEMO_EMAIL && pass === DEMO_PASS){
+        loginBox.style.display="none";
+        mainContent.style.display="block";
+        welcomeMsg.textContent = "¡Bienvenido, Alejandro!";
+      } else {
+        msg.textContent="Correo o contraseña incorrectos.";
+      }
+    });
+
+    logoutBtn.addEventListener("click", ()=>{
+      loginBox.style.display="block";
+      mainContent.style.display="none";
+      document.getElementById("email").value="";
+      document.getElementById("password").value="";
+      welcomeMsg.textContent = "";
+    });
+
+    // Navegación
+    const navLinks = document.querySelectorAll("nav a");
+    const sections = document.querySelectorAll(".section");
+    navLinks.forEach(link=>{
+      link.addEventListener("click", e=>{
+        e.preventDefault();
+        navLinks.forEach(l=>l.classList.remove("active"));
+        link.classList.add("active");
+        sections.forEach(sec=>sec.classList.remove("active-section"));
+        document.getElementById(link.dataset.section).classList.add("active-section");
+      });
+    });
+
+    // Favoritos
+    let favorites = [];
+    function addFavorite(title, desc, img){
+      if(favorites.find(f=>f.title===title)){ alert("Ya está en favoritos."); return;}
+      favorites.push({title,desc,img});
+      renderFavorites();
+    }
+    function renderFavorites(){
+      const list = document.getElementById("favoritesList");
+      list.innerHTML="";
+      favorites.forEach(f=>{
+        const li=document.createElement("li");
+        li.innerHTML=`<img src="${f.img}" alt="${f.title}"><div><strong>${f.title}</strong><br><span>${f.desc}</span></div>`;
+        list.appendChild(li);
+      });
+    }
+
+    // Mostrar/Ocultar receta completa
+    function toggleRecipe(id){
+      const el=document.getElementById("recipe-"+id);
+      el.style.display = el.style.display==="block" ? "none" : "block";
+    }
+
+    // Búsqueda de recetas
+    function filterRecipes(){
+      const query = document.getElementById("searchBox").value.toLowerCase();
+      const cards = document.querySelectorAll("#recipesGrid .card");
+      cards.forEach(card=>{
+        const title = card.querySelector("h3").textContent.toLowerCase();
+        if(title.includes(query)){
+          card.style.display="block";
+        } else {
+          card.style.display="none";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
